@@ -1,3 +1,4 @@
+import { buildTree } from "./Container";
 import tree from "./tree.json";
 
 const breakpoints = [
@@ -8,6 +9,8 @@ const breakpoints = [
 
 const jsonData = JSON.stringify(tree);
 const parsedData = JSON.parse(jsonData);
+
+buildTree(parsedData);
 
 function applyContainer() {
 	const type: string = "container";
