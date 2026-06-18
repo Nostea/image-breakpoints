@@ -57,7 +57,15 @@ class Container {
 }
 
 export function buildTree(data: any): Container {
-	const children = (data.children ?? []).map((child: any) => buildTree(child));
+	//const children = (data.children ?? []).map((child: any) => buildTree(child));
+
+	// .map vs .forEach = map returns a new array with the results of the function applied to each element, forEach returns nothing
+	const children: Container[] = [];
+	(data.children ?? []).forEach((child: any) => {
+		children.push(buildTree(child));
+	});
 	console.log(children);
 	return new Container(data.id, data.type, data.width ?? "100%", data.max_width ?? null, data.padding ?? 0, children);
-} // data.breakpoint_overrides ?? {},
+}
+
+// data.breakpoint_overrides ?? {},

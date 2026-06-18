@@ -7,10 +7,11 @@ const breakpoints = [
 	{ key: "desktop", viewport: 1440 },
 ];
 
-const jsonData = JSON.stringify(tree);
-const parsedData = JSON.parse(jsonData);
+//const jsonData = JSON.stringify(tree);
+//const parsedData = JSON.parse(jsonData);
 
-buildTree(parsedData);
+//buildTree(tree);
+console.log(8 % 4);
 
 function applyContainer() {
 	const type: string = "container";
