@@ -25,41 +25,56 @@ class Container {
 		this.children = children;
 	}
 
-	/*
-	constructor(name: string, type: string, children: Container[] = []) {
-		this.name = name; // id
-		this.children = [];
-		this.type = type;
-
-		this.padding = 0;
-		this.width = "100%";
-		this.max_width = null;
-		//this.breakpoint_overrides = null; // TODO
+	applyContainerRules(node: Container): void {
+		// +  breakpoint: number
+		// gibt den angewandten wert nach der custom breakpoint berechnung zurück
+		// löst nur auf welche Regel hier gilt (mobile, tablet, desktop)
 	}
-    */
 
-	applyContainerRules(parent: Container, currentWidth: number, breakpoint: number): void {}
-
-	calculateWidth(parent: Container, currentWidth: number): number {
+	// ! REKURSION
+	calculateWidth(node: Container, currentWidth: number): any {
 		// basisfall (exit recursion)
-		if (parent.type == "image") {
+		if (node.type == "image") {
 			return Math.floor(currentWidth);
 		}
-		return currentWidth - parent.padding;
+
+		// node.type = "container" logik
+		let ownWidth = 0.0;
+		if (node.width.includes("%")) {
+			// 66.66%
+			const value: number = parseFloat(node.width);
+			ownWidth = value / 100.0; // 0.6666  , wert zwischen 0.0 - 1.0
+		}
+
+		if (node.width.includes("px")) {
+			// 300px
+			ownWidth = parseFloat(node.width); // 300
+		}
+
+		// wenn die node max_width gesetzt hat, stattdessen max_width verwenden
+		if (node.max_width !== null) {
+			ownWidth = Math.min(ownWidth, node.max_width);
+		}
+
+		let newContainerWidth = ownWidth - node.padding * 2;
+
+		for (const child of node.children) {
+			// newContainerWidth wird rekursiv nach unten weitergegeben. Das heißt jeder Contaienr hat immer den Child container und neue Width number mitgeliefert
+			const newContainer = this.calculateWidth(child, newContainerWidth);
+			return newContainer;
+		}
 	}
 
-	/*
-    getChildren(parent : Container) : Container | null {
-        for(const child of parent.children) {
-            
-        }
-    */
+	getChildren(): Container[] {
+		return this.children;
+	}
+
+	addChild(child: Container): void {
+		this.children.push(child);
+	}
 }
 
 export function buildTree(data: any): Container {
-	//const children = (data.children ?? []).map((child: any) => buildTree(child));
-
-	// .map vs .forEach = map returns a new array with the results of the function applied to each element, forEach returns nothing
 	const children: Container[] = [];
 	(data.children ?? []).forEach((child: any) => {
 		children.push(buildTree(child));

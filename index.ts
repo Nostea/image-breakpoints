@@ -10,8 +10,7 @@ const breakpoints = [
 //const jsonData = JSON.stringify(tree);
 //const parsedData = JSON.parse(jsonData);
 
-//buildTree(tree);
-console.log(8 % 4);
+buildTree(tree);
 
 function applyContainer() {
 	const type: string = "container";
