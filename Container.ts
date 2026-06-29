@@ -6,7 +6,7 @@ class Container {
 	private padding: number;
 	private width: string; // "66.66%" oder "300px" möglich
 	private max_width: number | null;
-	//private breakpoint_overrides: number[] | null; //TODO
+	private breakpoint_overrides: any | null; //TODO
 
 	constructor(
 		id: string,
@@ -15,35 +15,103 @@ class Container {
 		max_width: number | null = null,
 		padding: number = 0,
 		children: Container[] = [],
+		breakpoint_overrides: any | null,
 	) {
 		this.name = id;
 		this.type = type;
 		this.width = width;
 		this.max_width = max_width;
 		this.padding = padding;
-		//this.breakpoint_overrides = breakpoint_overrides;
 		this.children = children;
+		this.breakpoint_overrides = breakpoint_overrides;
 	}
 
-	applyContainerRules(node: Container): void {
-		// +  breakpoint: number
+	applyContainerRules(node: Container, currentWidth: number, breakpoint: string): number {
+		// gebe die Eigenschaften des Containers zrrück (width,max_width, padding)
 		// gibt den angewandten wert nach der custom breakpoint berechnung zurück
-		// löst nur auf welche Regel hier gilt (mobile, tablet, desktop)
+		// rekursive Funktion ruft applyContainerRUles auf, bevor rekursiv. Funktion berechnet
+		let effectiveWidth = node.width;
+		let effectiveMaxWidth = node.max_width;
+		let effectivePadding = node.padding;
+
+		if (node.breakpoint_overrides !== null) {
+			const override = node.breakpoint_overrides[breakpoint];
+			if (override) {
+				if (override.width !== undefined) {
+					effectiveWidth = override.width;
+				}
+				if (override.max_width !== undefined) {
+					effectiveMaxWidth = override.max_width;
+				}
+				if (override.padding !== undefined) {
+					effectivePadding = override.padding;
+				}
+			}
+		}
+		let ownWidth = this.parseWidthWithString(effectiveWidth, currentWidth, effectiveMaxWidth);
+		let innerWidth = ownWidth - effectivePadding * 2;
+		return innerWidth;
 	}
 
-	// ! REKURSION
-	calculateWidth(node: Container, currentWidth: number): any {
-		// basisfall (exit recursion)
-		if (node.type == "image") {
-			return Math.floor(currentWidth);
-		}
-
-		// node.type = "container" logik
-		let ownWidth = 0.0;
+	parseWidth(node: Container, currentWidth: number): number {
+		let ownWidth: number = 0.0;
 		if (node.width.includes("%")) {
 			// 66.66%
 			const value: number = parseFloat(node.width);
-			ownWidth = value / 100.0; // 0.6666  , wert zwischen 0.0 - 1.0
+			ownWidth = currentWidth * (value / 100.0); // 0.6666  , wert zwischen 0.0 - 1.0
+			return ownWidth;
+		}
+
+		if (node.width.includes("px")) {
+			// 300px
+			ownWidth = parseFloat(node.width); // 300
+			return ownWidth;
+		}
+
+		// wenn die node max_width gesetzt hat, stattdessen max_width verwenden
+		if (node.max_width !== null) {
+			ownWidth = Math.min(ownWidth, node.max_width);
+			return ownWidth;
+		}
+		return ownWidth;
+	}
+
+	parseWidthWithString(widthString: string, currentWidth: number, maxWidth: number | null): number {
+		let ownWidth: number = 0.0;
+		// die breite wird je nach bedingung gesetzt, und erst am ENDE wiedergegeben
+		if (widthString.includes("%")) {
+			// 66.66%
+			const value: number = parseFloat(widthString);
+			ownWidth = currentWidth * (value / 100.0); // 0.6666  , wert zwischen 0.0 - 1.0
+		} else if (widthString.includes("px")) {
+			// 300px
+			ownWidth = parseFloat(widthString); // 300
+		}
+
+		// wenn die node max_width hat, stattdessen max_width verwenden
+		if (maxWidth !== null) {
+			ownWidth = Math.min(ownWidth, maxWidth);
+		}
+		return ownWidth;
+	}
+
+	// ! REKURSION
+	calculateWidth(node: Container, currentWidth: number, breakpoint: string): Record<string, number> {
+		let listOfImages: Record<string, number> = {}; // { "hero-image": 1240, "card-image": 381, etc }
+		// basisfall (exit recursion)
+		if (node.type == "image") {
+			listOfImages[node.name] = Math.floor(currentWidth);
+			return listOfImages;
+		}
+
+		//const ownWidth = this.parseWidth(node, currentWidth); //  ! verlegt nach applyContainerRules
+
+		/*
+		let ownWidth: number = 0.0;
+		if (node.width.includes("%")) {
+			// 66.66%
+			const value: number = parseFloat(node.width);
+			ownWidth = currentWidth * (value / 100.0); // 0.6666  , wert zwischen 0.0 - 1.0
 		}
 
 		if (node.width.includes("px")) {
@@ -56,13 +124,27 @@ class Container {
 			ownWidth = Math.min(ownWidth, node.max_width);
 		}
 
-		let newContainerWidth = ownWidth - node.padding * 2;
+		*/
+
+		//let innerWidth = ownWidth - node.padding * 2; //  ! verlegt nach applyContainerRules
+		let innerWidth = this.applyContainerRules(node, currentWidth, breakpoint);
 
 		for (const child of node.children) {
 			// newContainerWidth wird rekursiv nach unten weitergegeben. Das heißt jeder Contaienr hat immer den Child container und neue Width number mitgeliefert
-			const newContainer = this.calculateWidth(child, newContainerWidth);
-			return newContainer;
+			const result = this.calculateWidth(child, innerWidth, breakpoint);
+			// child ist ein Bild, kann direkt flach als number gespeichert werden, aber ein Container nicht.
+			// zB child war ein Container. Rekursion geht tiefer{ "hero": { "hero-image": 1240 } } , nicht flach, muss formatiert werden
+			Object.assign(listOfImages, result);
+			// Object.assign kopiert den Wert von result direkt in die Liste { "hero-image": 1240 }, behandelt number und Container.
+
+			/*
+			{
+  				"hero-image": 1240,
+  				"card-image": 381,
+			}
+			*/
 		}
+		return listOfImages;
 	}
 
 	getChildren(): Container[] {
@@ -72,6 +154,14 @@ class Container {
 	addChild(child: Container): void {
 		this.children.push(child);
 	}
+
+	getWidth(): string {
+		return this.width;
+	}
+
+	getMaxWidth(): number | null {
+		return this.max_width;
+	}
 }
 
 export function buildTree(data: any): Container {
@@ -79,8 +169,14 @@ export function buildTree(data: any): Container {
 	(data.children ?? []).forEach((child: any) => {
 		children.push(buildTree(child));
 	});
-	console.log(children);
-	return new Container(data.id, data.type, data.width ?? "100%", data.max_width ?? null, data.padding ?? 0, children);
+	//console.log(children);
+	return new Container(
+		data.id,
+		data.type,
+		data.width ?? "100%",
+		data.max_width ?? null,
+		data.padding ?? 0,
+		children,
+		data.breakpoint_overrides ?? null,
+	);
 }
-
-// data.breakpoint_overrides ?? {},

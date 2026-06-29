@@ -1,41 +1,23 @@
 import { buildTree } from "./Container";
 import tree from "./tree.json";
 
-const breakpoints = [
+//const jsonData = JSON.stringify(tree);
+//const parsedData = JSON.parse(jsonData);
+
+type Breakpoint = {
+	key: "mobile" | "tablet" | "desktop";
+	viewport: number;
+};
+
+const breakpoints: Breakpoint[] = [
 	{ key: "mobile", viewport: 390 },
 	{ key: "tablet", viewport: 768 },
 	{ key: "desktop", viewport: 1440 },
 ];
 
-//const jsonData = JSON.stringify(tree);
-//const parsedData = JSON.parse(jsonData);
+const domTree = buildTree(tree);
 
-buildTree(tree);
-
-function applyContainer() {
-	const type: string = "container";
-	const id: string = "page";
-	const padding: number = 20;
-	const hasChildren: boolean = true;
-	const width: number = 1.0; // 100%
-	const maxWidth: number = 1280;
-	const hasBreakpointOverride: boolean = true;
-
-	if (hasBreakpointOverride) {
-		for (const device of breakpoints) {
-			switch (device.key) {
-				case "desktop":
-					console.log("Desktop");
-					break;
-				case "tablet":
-					console.log("Tablet");
-					break;
-				case "mobile":
-					console.log("Mobile");
-					break;
-				default:
-					break;
-			}
-		}
-	}
+for (const breakpoint of breakpoints) {
+	const result = domTree.calculateWidth(domTree, breakpoint.viewport, breakpoint.key);
+	console.log(breakpoint.key, result);
 }
