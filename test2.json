@@ -1,0 +1,33 @@
+{
+	"type": "container",
+	"id": "page",
+	"width": "100%",
+	"max_width": 1000,
+	"children": [
+		{
+			"type": "container",
+			"id": "row",
+			"width": "90%",
+			"children": [
+				{
+					"type": "container",
+					"id": "fixed-box",
+					"width": "320px",
+					"padding": 12,
+					"breakpoint_overrides": {
+						"mobile": { "width": "100%" },
+						"tablet": { "width": "250px" }
+					},
+					"children": [{ "type": "image", "id": "fixed-image" }]
+				},
+				{
+					"type": "container",
+					"id": "flex-box",
+					"width": "60%",
+					"max_width": 280,
+					"children": [{ "type": "image", "id": "flex-image" }]
+				}
+			]
+		}
+	]
+}

@@ -1,5 +1,7 @@
 import { buildTree } from "./Container";
 import tree from "./tree.json";
+import test1 from "./test1.json";
+import test2 from "./test2.json";
 
 //const jsonData = JSON.stringify(tree);
 //const parsedData = JSON.parse(jsonData);
@@ -15,9 +17,17 @@ const breakpoints: Breakpoint[] = [
 	{ key: "desktop", viewport: 1440 },
 ];
 
-const domTree = buildTree(tree);
+function calcBreakpoints(json: any) {
+	const domTree = buildTree(json);
 
-for (const breakpoint of breakpoints) {
-	const result = domTree.calculateWidth(domTree, breakpoint.viewport, breakpoint.key);
-	console.log(breakpoint.key, result);
+	for (const breakpoint of breakpoints) {
+		const result = domTree.calculateWidth(domTree, breakpoint.viewport, breakpoint.key);
+		console.log(breakpoint.key, result);
+	}
 }
+
+calcBreakpoints(tree);
+console.log("------------");
+calcBreakpoints(test1);
+console.log("------------");
+calcBreakpoints(test2);

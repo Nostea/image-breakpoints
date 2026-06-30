@@ -1,0 +1,40 @@
+{
+	"type": "container",
+	"id": "page",
+	"max_width": 1280,
+	"padding": 20,
+	"children": [
+		{
+			"type": "container",
+			"id": "level1",
+			"width": "100%",
+			"children": [
+				{
+					"type": "container",
+					"id": "level2",
+					"width": "80%",
+					"padding": 10,
+					"children": [
+						{
+							"type": "container",
+							"id": "level3",
+							"width": "75%",
+							"breakpoint_overrides": {
+								"mobile": { "width": "100%" }
+							},
+							"children": [
+								{
+									"type": "container",
+									"id": "level4",
+									"width": "50%",
+									"padding": 5,
+									"children": [{ "type": "image", "id": "lvl4-image" }]
+								}
+							]
+						}
+					]
+				}
+			]
+		}
+	]
+}
