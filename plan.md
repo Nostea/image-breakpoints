@@ -31,4 +31,8 @@ Alternativ müsste man mit while loops durch den baum gehen und den Zustand rich
 _Gib statt der exakten Breite die nächstgrößere Größe aus einer festen Liste vorgenerierter Bildgrößen aus_
 Frage: Warum würde ein echtes System das so machen?
 
-Das ist ein Art Director System. Die Bilder werden in den vielen größen rausexportiert und bereitgestellt. Muss eventuell dann nicht von dem Server/Client live berechnet werden -> Ressourcen sparen
+Das Konzept nennt sich Responsive Images, Der Browser wählt selbst das nächstgrößere Bild aus einer auswahl von vom Server vorgenerierten Bildgrößen aus.
+
+- Speicherplatz sparen (statt für jede dynamsiche breite 381px, 382px, 383px nur ein 480px bild)
+- Caching (caching funktioniert nur bei begrenzten mengen an bildern, sonst wäre jede dynamische bildgröße eine anfrage --> caching sinnfrei)
+- dynmische generierung zu langsam
