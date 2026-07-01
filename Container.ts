@@ -7,6 +7,7 @@ class Container {
 	private width: string; // "66.66%" oder "300px" möglich
 	private max_width: number | null;
 	private breakpoint_overrides: any | null; //TODO
+	private gap: number | null;
 
 	constructor(
 		id: string,
@@ -16,6 +17,7 @@ class Container {
 		padding: number = 0,
 		children: Container[] = [],
 		breakpoint_overrides: any | null,
+		gap: number | null,
 	) {
 		this.name = id;
 		this.type = type;
@@ -24,6 +26,7 @@ class Container {
 		this.padding = padding;
 		this.children = children;
 		this.breakpoint_overrides = breakpoint_overrides;
+		this.gap = gap;
 	}
 
 	applyContainerRules(node: Container, currentWidth: number, breakpoint: string): number {
@@ -52,6 +55,10 @@ class Container {
 		let innerWidth = ownWidth - effectivePadding * 2;
 		//innerWidth = this.findResponsiveImgSize(innerWidth);  // TODO: B1 nur einkommentiert für respinsiveImgSize aus liste
 		return innerWidth;
+	}
+
+	includeGap(innerWidth: number, gap: number, childrenAmount: number) {
+		return innerWidth - (childrenAmount - 1) * gap;
 	}
 
 	findResponsiveImgSize(innerWidth: number): number {
@@ -180,5 +187,6 @@ export function buildTree(data: any): Container {
 		data.padding ?? 0,
 		children,
 		data.breakpoint_overrides ?? null,
+		data.gap ?? null,
 	);
 }

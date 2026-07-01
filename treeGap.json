@@ -1,0 +1,50 @@
+{
+	"type": "container",
+	"id": "page",
+	"max_width": 1280,
+	"padding": 20,
+	"children": [
+		{
+			"type": "container",
+			"id": "hero",
+			"children": [{ "type": "image", "id": "hero-image" }]
+		},
+		{
+			"type": "container",
+			"id": "content-row",
+			"gap": 24,
+			"children": [
+				{
+					"type": "container",
+					"id": "main-column",
+					"width": "66.66%",
+					"breakpoint_overrides": {
+						"mobile": { "width": "100%" }
+					},
+					"children": [
+						{
+							"type": "container",
+							"id": "card",
+							"width": "50%",
+							"padding": 16,
+							"breakpoint_overrides": {
+								"mobile": { "width": "100%" }
+							},
+							"children": [{ "type": "image", "id": "card-image" }]
+						}
+					]
+				},
+				{
+					"type": "container",
+					"id": "sidebar",
+					"width": "33.33%",
+					"max_width": 320,
+					"breakpoint_overrides": {
+						"mobile": { "width": "100%" }
+					},
+					"children": [{ "type": "image", "id": "sidebar-image" }]
+				}
+			]
+		}
+	]
+}
