@@ -19,15 +19,24 @@ const breakpoints: Breakpoint[] = [
 
 function calcBreakpoints(json: any) {
 	const domTree = buildTree(json);
+	const isRetinaDisplay = true;
 
 	for (const breakpoint of breakpoints) {
 		const result = domTree.calculateWidth(domTree, breakpoint.viewport, breakpoint.key);
-		console.log(breakpoint.key, result);
+		if (isRetinaDisplay === true) {
+			const retinaResult = domTree.supportRetina(result);
+			console.log(breakpoint.key, "normal:", result);
+			console.log(breakpoint.key, "retina:", retinaResult);
+		} else {
+			console.log(breakpoint.key, result);
+		}
 	}
 }
 
 calcBreakpoints(tree);
+/*
 console.log("------------");
 calcBreakpoints(test1);
 console.log("------------");
 calcBreakpoints(test2);
+*/

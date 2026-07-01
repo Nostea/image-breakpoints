@@ -50,6 +50,19 @@ class Container {
 		}
 		let ownWidth = this.parseWidthWithString(effectiveWidth, currentWidth, effectiveMaxWidth);
 		let innerWidth = ownWidth - effectivePadding * 2;
+		//innerWidth = this.findResponsiveImgSize(innerWidth);  // TODO: B1 nur einkommentiert für respinsiveImgSize aus liste
+		return innerWidth;
+	}
+
+	findResponsiveImgSize(innerWidth: number): number {
+		const generatedWidthList: number[] = [320, 480, 768, 1024, 1280, 1536];
+
+		for (const size of generatedWidthList) {
+			if (innerWidth <= size) {
+				return size;
+			}
+		}
+
 		return innerWidth;
 	}
 
@@ -95,6 +108,18 @@ class Container {
 		return ownWidth;
 	}
 
+	supportRetina(listOfImages: Record<string, number>): Record<string, number> {
+		// TODO: B3
+		let upscaledImgList: Record<string, number> = {};
+		if (Object.keys(listOfImages).length > 0) {
+			for (const [id, width] of Object.entries(listOfImages)) {
+				upscaledImgList[id] = Math.min(width * 2, 1920);
+			}
+			return upscaledImgList;
+		}
+		return listOfImages;
+	}
+
 	// ! REKURSION
 	calculateWidth(node: Container, currentWidth: number, breakpoint: string): Record<string, number> {
 		let listOfImages: Record<string, number> = {}; // { "hero-image": 1240, "card-image": 381, etc }
@@ -104,29 +129,6 @@ class Container {
 			return listOfImages;
 		}
 
-		//const ownWidth = this.parseWidth(node, currentWidth); //  ! verlegt nach applyContainerRules
-
-		/*
-		let ownWidth: number = 0.0;
-		if (node.width.includes("%")) {
-			// 66.66%
-			const value: number = parseFloat(node.width);
-			ownWidth = currentWidth * (value / 100.0); // 0.6666  , wert zwischen 0.0 - 1.0
-		}
-
-		if (node.width.includes("px")) {
-			// 300px
-			ownWidth = parseFloat(node.width); // 300
-		}
-
-		// wenn die node max_width gesetzt hat, stattdessen max_width verwenden
-		if (node.max_width !== null) {
-			ownWidth = Math.min(ownWidth, node.max_width);
-		}
-
-		*/
-
-		//let innerWidth = ownWidth - node.padding * 2; //  ! verlegt nach applyContainerRules
 		let innerWidth = this.applyContainerRules(node, currentWidth, breakpoint);
 
 		for (const child of node.children) {
