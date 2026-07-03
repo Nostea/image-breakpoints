@@ -76,12 +76,10 @@ class Container {
 		}
 
 		if (node.width.includes("px")) {
-			// 300px
-			ownWidth = parseFloat(node.width); // 300
+			ownWidth = parseFloat(node.width);
 			return ownWidth;
 		}
 
-		// wenn die node max_width gesetzt hat, stattdessen max_width verwenden
 		if (node.max_width !== null) {
 			ownWidth = Math.min(ownWidth, node.max_width);
 			return ownWidth;
@@ -93,27 +91,26 @@ class Container {
 		let ownWidth: number = 0.0;
 		// die breite wird je nach bedingung gesetzt, und erst am ENDE wiedergegeben
 		if (widthString.includes("%")) {
-			// 66.66%
+			//66.66%
 			const value: number = parseFloat(widthString);
-			ownWidth = currentWidth * (value / 100.0); // 0.6666  , wert zwischen 0.0 - 1.0
+			ownWidth = currentWidth * (value / 100.0);
 		} else if (widthString.includes("px")) {
-			// 300px
+			//300px
 			ownWidth = parseFloat(widthString); // 300
 		}
 
-		// wenn die node max_width hat, stattdessen max_width verwenden
 		if (maxWidth !== null) {
 			ownWidth = Math.min(ownWidth, maxWidth);
 		}
 		return ownWidth;
 	}
 
-	supportRetina(listOfImages: Record<string, number>): Record<string, number> {
-		// TODO: B3
-		let upscaledImgList: Record<string, number> = {};
-		if (Object.keys(listOfImages).length > 0) {
-			for (const [id, width] of Object.entries(listOfImages)) {
-				upscaledImgList[id] = Math.min(width * 2, 1920);
+	supportRetina(listOfImages: Map<string, number>): Map<string, number> {
+		//B3
+		let upscaledImgList = new Map<string, number>();
+		if (listOfImages.size > 0) {
+			for (const [id, width] of listOfImages) {
+				upscaledImgList.set(id, Math.min(width * 2, 1920));
 			}
 			return upscaledImgList;
 		}
@@ -121,11 +118,12 @@ class Container {
 	}
 
 	// ! REKURSION
-	calculateWidth(node: Container, currentWidth: number, breakpoint: string): Record<string, number> {
-		let listOfImages: Record<string, number> = {}; // { "hero-image": 1240, "card-image": 381, etc }
+	calculateWidth(node: Container, currentWidth: number, breakpoint: string): Map<string, number> {
+		let listOfImages = new Map<string, number>(); // Map("hero-image" -> 1240, "card-image" -> 381, etc)
+
 		// basisfall (exit recursion)
 		if (node.type == "image") {
-			listOfImages[node.name] = Math.floor(currentWidth);
+			listOfImages.set(node.name, Math.floor(currentWidth));
 			return listOfImages;
 		}
 
@@ -136,9 +134,9 @@ class Container {
 			const result = this.calculateWidth(child, innerWidth, breakpoint);
 			// child ist ein Bild, kann direkt flach als number gespeichert werden, aber ein Container nicht.
 			// zB child war ein Container. Rekursion geht tiefer{ "hero": { "hero-image": 1240 } } , nicht flach, muss formatiert werden
-			Object.assign(listOfImages, result);
-			// Object.assign kopiert den Wert von result direkt in die Liste { "hero-image": 1240 }, behandelt number und Container.
-
+			for (const [key, value] of result) {
+				listOfImages.set(key, value);
+			}
 			/*
 			{
   				"hero-image": 1240,
