@@ -25,10 +25,10 @@ function calcBreakpoints(json: any) {
 		const result = domTree.calculateWidth(domTree, breakpoint.viewport, breakpoint.key);
 		if (isRetinaDisplay === true) {
 			const retinaResult = domTree.supportRetina(result);
-			console.log(breakpoint.key, "normal:", result);
-			console.log(breakpoint.key, "retina:", retinaResult);
+			console.log(breakpoint.key, "normal:", Object.fromEntries(result));
+			console.log(breakpoint.key, "retina:", Object.fromEntries(retinaResult));
 		} else {
-			console.log(breakpoint.key, result);
+			console.log(breakpoint.key, Object.fromEntries(result));
 		}
 	}
 }
